@@ -3,12 +3,14 @@
 # own service. Bump the tag to upgrade: the API migrates the database when it starts.
 FROM lfnovo/open_notebook:1.16.0
 
-# Railway wrapper: checks, notice page, supervisord stop-on-FATAL (see railway/entrypoint.sh).
+# Railway wrapper: checks, notice page, supervisord stop-on-FATAL, worker restart after
+# SurrealDB restarts (see railway/entrypoint.sh and railway/dbwatch.py).
 COPY railway/ /usr/local/share/railway/
 RUN chmod 0755 /usr/local/share/railway/entrypoint.sh \
  && sh -n /usr/local/share/railway/entrypoint.sh \
  && /usr/local/bin/python3 -m py_compile /usr/local/share/railway/notice.py \
       /usr/local/share/railway/check.py /usr/local/share/railway/fatal-listener.py \
+      /usr/local/share/railway/dbwatch.py \
  && grep -q '^\[program:api\]' /etc/supervisor/conf.d/supervisord.conf \
  && cat /usr/local/share/railway/supervisord-railway.conf >> /etc/supervisor/conf.d/supervisord.conf \
  && sed -i -e 's|^command=uv run --no-sync uvicorn |command=/app/.venv/bin/uvicorn |' \
