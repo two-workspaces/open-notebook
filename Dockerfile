@@ -10,7 +10,18 @@ RUN chmod 0755 /usr/local/share/railway/entrypoint.sh \
  && /usr/local/bin/python3 -m py_compile /usr/local/share/railway/notice.py \
       /usr/local/share/railway/check.py /usr/local/share/railway/fatal-listener.py \
  && grep -q '^\[program:api\]' /etc/supervisor/conf.d/supervisord.conf \
- && cat /usr/local/share/railway/supervisord-railway.conf >> /etc/supervisor/conf.d/supervisord.conf
+ && cat /usr/local/share/railway/supervisord-railway.conf >> /etc/supervisor/conf.d/supervisord.conf \
+ && sed -i -e 's|^command=uv run --no-sync uvicorn |command=/app/.venv/bin/uvicorn |' \
+           -e 's|"uv run --no-sync surreal-commands-worker |"/app/.venv/bin/surreal-commands-worker |' \
+        /etc/supervisor/conf.d/supervisord.conf \
+ && grep -q '^command=/app/.venv/bin/uvicorn ' /etc/supervisor/conf.d/supervisord.conf \
+ && grep -q '"/app/.venv/bin/surreal-commands-worker ' /etc/supervisor/conf.d/supervisord.conf
+
+# Upstream starts the API and the worker through `uv run`, which stays in memory as a parent
+# process (~30 MB each). The build above starts the venv's programs directly instead, with
+# the venv first on PATH as `uv run` would have it. The grep fails the build if upstream
+# changes those lines.
+ENV PATH=/app/.venv/bin:$PATH
 
 # The browser calls the API through the frontend's own /api/* forwarding on the same
 # address (only port 8502 has a public domain), so it works on the Railway domain and on a
