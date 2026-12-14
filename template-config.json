@@ -1,0 +1,182 @@
+{
+  "buckets": {},
+  "services": {
+    "8eb989ae-211c-4e08-bd4e-7209b288b55b": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/open-notebook/main/icon.svg",
+      "name": "Open Notebook",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/auth/status",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/app/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/open-notebook",
+        "rootDirectory": null
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8502": {
+            "port": 8502
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "cb6ad04a-b3c7-49d3-a95d-16f272c1a660": {
+          "mountPath": "/app/data"
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8502",
+          "description": "Port of the web app (it forwards /api/* to the API inside the container); leave it at 8502.",
+          "isOptional": false
+        },
+        "OPEN_NOTEBOOK_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password for the web app and the REST API (send it as Authorization: Bearer <password>). Generated at deploy; 12+ characters, required.",
+          "isOptional": false
+        },
+        "OPEN_NOTEBOOK_ENCRYPTION_KEY": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts the AI provider keys you save under Manage > Models. Generated at deploy; keep it once keys are saved.",
+          "isOptional": false
+        },
+        "SURREAL_URL": {
+          "defaultValue": "ws://${{SurrealDB.RAILWAY_PRIVATE_DOMAIN}}:8000/rpc",
+          "description": "SurrealDB over Railway's private network; leave as is.",
+          "isOptional": false
+        },
+        "SURREAL_USER": {
+          "defaultValue": "${{SurrealDB.SURREAL_USER}}",
+          "description": "Database user, wired to the SurrealDB service; leave as is.",
+          "isOptional": false
+        },
+        "SURREAL_PASSWORD": {
+          "defaultValue": "${{SurrealDB.SURREAL_PASS}}",
+          "description": "Database password, wired to the SurrealDB service; leave as is.",
+          "isOptional": false
+        },
+        "SURREAL_NAMESPACE": {
+          "defaultValue": "open_notebook",
+          "description": "SurrealDB namespace.",
+          "isOptional": false
+        },
+        "SURREAL_DATABASE": {
+          "defaultValue": "open_notebook",
+          "description": "SurrealDB database.",
+          "isOptional": false
+        },
+        "CORS_ORIGINS": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Other sites allowed to call the API from a browser. The app itself calls it on its own address, so this doesn't need changing for a custom domain.",
+          "isOptional": false
+        },
+        "OPENAI_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional. An OpenAI key; you can also add keys for any provider later in the app under Manage > Models.",
+          "isOptional": true
+        },
+        "ANTHROPIC_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional. An Anthropic key (or add it later in the app).",
+          "isOptional": true
+        },
+        "GOOGLE_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional. A Google Gemini key (or add it later in the app).",
+          "isOptional": true
+        },
+        "OPENROUTER_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional. An OpenRouter key (or add it later in the app).",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot waits for SurrealDB and runs the database migrations before the app answers.",
+          "isOptional": false
+        }
+      }
+    },
+    "364a0573-579a-4571-ac6f-a04c723700fb": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/open-notebook/main/surrealdb.svg",
+      "name": "SurrealDB",
+      "build": {},
+      "deploy": {
+        "startCommand": "/surreal start",
+        "healthcheckPath": "/health",
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "image": "surrealdb/surrealdb:v2.7.0"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "e41946e1-728a-4a10-8c07-37e4a9396681": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8000",
+          "description": "SurrealDB's port on the private network (and its /health check).",
+          "isOptional": false
+        },
+        "SURREAL_USER": {
+          "defaultValue": "root",
+          "description": "Root user, created on the first start.",
+          "isOptional": false
+        },
+        "SURREAL_PASS": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Root password, generated at deploy. SurrealDB keeps the first one: changing this later doesn't change it in the database.",
+          "isOptional": false
+        },
+        "SURREAL_BIND": {
+          "defaultValue": "[::]:8000",
+          "description": "Listens on the private network only (the service has no public domain).",
+          "isOptional": false
+        },
+        "SURREAL_PATH": {
+          "defaultValue": "rocksdb:/data/open-notebook.db",
+          "description": "RocksDB files on the volume.",
+          "isOptional": false
+        },
+        "SURREAL_LOG": {
+          "defaultValue": "info",
+          "description": "Log level.",
+          "isOptional": false
+        },
+        "SURREAL_NO_BANNER": {
+          "defaultValue": "true",
+          "description": "No ASCII banner in the logs.",
+          "isOptional": false
+        },
+        "SURREAL_ROCKSDB_BLOCK_CACHE_SIZE": {
+          "defaultValue": "67108864",
+          "description": "RocksDB read cache in bytes (64 MB). The default is sized from the host's memory, not this service's limit.",
+          "isOptional": false
+        },
+        "RAILWAY_RUN_UID": {
+          "defaultValue": "0",
+          "description": "The image runs as a non-root user; Railway volumes are owned by root.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for SurrealDB to close RocksDB cleanly on redeploys.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

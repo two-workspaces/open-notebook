@@ -1,0 +1,7 @@
+{
+  "name": "Open Notebook",
+  "short_name": "Open Notebook Server",
+  "description": "Open-source NotebookLM: chat with your PDFs, pages, videos; podcasts",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/open-notebook/main/icon.svg"
+}
