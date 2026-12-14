@@ -28,12 +28,16 @@ ENV PATH=/app/.venv/bin:$PATH
 # The browser calls the API through the frontend's own /api/* forwarding on the same
 # address (only port 8502 has a public domain), so it works on the Railway domain and on a
 # custom domain alike. The API listens on localhost only: nothing reaches it except through
-# that forwarding. Logs at INFO instead of upstream's DEBUG. A variable overrides any of these.
+# that forwarding. Logs at INFO instead of upstream's DEBUG. glibc malloc: two arenas, and
+# blocks over 128 KB (a PDF's bytes and text while a source is processed) go back to the
+# system when freed instead of staying in the worker. A variable overrides any of these.
 ENV API_URL=/api \
     API_HOST=127.0.0.1 \
     INTERNAL_API_URL=http://127.0.0.1:5055 \
     LOGURU_LEVEL=INFO \
-    MALLOC_ARENA_MAX=2
+    MALLOC_ARENA_MAX=2 \
+    MALLOC_MMAP_THRESHOLD_=131072 \
+    MALLOC_TRIM_THRESHOLD_=131072
 
 # ENTRYPOINT clears the image's CMD; the start script runs upstream's entrypoint and
 # supervisord itself.
