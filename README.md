@@ -8,7 +8,7 @@
 
 - **Locked from the first second.** Open Notebook has one shared password for the web app and its REST API; without it, anyone who finds the address can read your notebooks and spend your AI credits. The template generates `OPEN_NOTEBOOK_PASSWORD` and refuses to start with an empty or short one.
 - **Your provider keys encrypted.** Keys you save in the app are encrypted in the database with `OPEN_NOTEBOOK_ENCRYPTION_KEY`, also generated at deploy (upstream's example compose file ships a public placeholder).
-- **Two services.** Open Notebook (the web app, the API and the background worker that processes sources and podcasts) and SurrealDB, which holds notebooks, sources, notes, embeddings and settings. SurrealDB is reachable only over Railway's private network, with a generated root password. Uploaded files, generated podcasts and chat history sit on the app's volume, the database on its own.
+- **Two services.** Open Notebook (the web app, the API and the background worker that processes sources and podcasts) and SurrealDB, which holds notebooks, sources, notes, embeddings and settings. SurrealDB is reachable only over Railway's private network, with a generated root password. Uploaded files, generated podcasts and chat history sit on the app's volume, the database on its own. Upstream's background worker doesn't reconnect when SurrealDB restarts, so new sources would stay queued; the template restarts the worker as soon as the database is back.
 - **One address.** The browser reaches the API through the web app's own `/api` path, so only one public domain is needed and a custom domain works without changing any variable.
 - **A clear page instead of a crash loop.** If the password or key is missing, the database address is wrong, SurrealDB refuses the password or doesn't answer, or the service has too little memory, the domain shows a page that says what to fix.
 
@@ -42,7 +42,7 @@
 
 **YouTube sources.** YouTube blocks requests from datacenter addresses, Railway's included, so transcripts may fail; upstream supports a residential proxy (`CCORE_YOUTUBE_PROXY`) or a cookies file.
 
-**Optional extractors.** Docling (OCR, scanned PDFs, images) and a local Crawl4AI browser are off, as upstream ships them: each downloads hundreds of MB to a few GB on first start and needs much more memory. Set `OPEN_NOTEBOOK_ENABLE_DOCLING=true` on a service with at least 4 GB if you need them.
+**Optional extractors.** Docling (OCR, scanned PDFs, images) and a local Crawl4AI browser are off, as upstream ships them: each downloads hundreds of MB to a few GB on first start and needs much more memory. Set `OPEN_NOTEBOOK_ENABLE_DOCLING=true` (or `OPEN_NOTEBOOK_ENABLE_CRAWL4AI=true`) and give the service more memory if you need them.
 
 **Memory.** Open Notebook runs two Python processes (the API and the worker) and the Next.js web server: about 0.35–0.45 GB at rest, and about 0.75 GB once the worker has processed a PDF (it keeps the extraction libraries loaded). Give it 1 GB or more; below 900 MB the domain shows a page asking for more memory instead of processes being killed mid-job, so it doesn't fit the Free plan's 0.5 GB per service. SurrealDB uses about 0.15–0.3 GB for one person's notebooks, and more (up to 0.85 GB measured) under many concurrent searches. Measured on Railway with each service capped at 1 GB: 12 parallel browsers and API clients plus link and PDF sources processing, every request answered.
 
