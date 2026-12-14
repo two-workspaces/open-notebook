@@ -44,7 +44,7 @@
 
 **Optional extractors.** Docling (OCR, scanned PDFs, images) and a local Crawl4AI browser are off, as upstream ships them: each downloads hundreds of MB to a few GB on first start and needs much more memory. Set `OPEN_NOTEBOOK_ENABLE_DOCLING=true` on a service with at least 4 GB if you need them.
 
-**Memory.** Open Notebook runs two Python processes (the API and the worker) and the Next.js web server. MEMORY_NOTE
+**Memory.** Open Notebook runs two Python processes (the API and the worker) and the Next.js web server: about 0.35–0.45 GB at rest, and about 0.75 GB once the worker has processed a PDF (it keeps the extraction libraries loaded). Give it 1 GB or more; below 900 MB the domain shows a page asking for more memory instead of processes being killed mid-job, so it doesn't fit the Free plan's 0.5 GB per service. SurrealDB uses about 0.15–0.3 GB for one person's notebooks, and more (up to 0.85 GB measured) under many concurrent searches. Measured on Railway with each service capped at 1 GB: 12 parallel browsers and API clients plus link and PDF sources processing, every request answered.
 
 **Upgrades.** The template pins an Open Notebook release and a SurrealDB 2.x release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; the API migrates the database on its next start.
 

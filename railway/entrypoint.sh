@@ -12,7 +12,7 @@
 set -u
 R=/usr/local/share/railway
 NOTICE=/tmp/railway-notice.txt
-MIN_MB="${OPEN_NOTEBOOK_MIN_MEMORY_MB:-700}"
+MIN_MB="${OPEN_NOTEBOOK_MIN_MEMORY_MB:-900}"
 DB_WAIT_SEC="${DB_WAIT_SEC:-120}"
 export PORT=8502   # the frontend's port is fixed in upstream's supervisord.conf
 cd /app || exit 1
@@ -62,9 +62,9 @@ done
 #    loaded, plus the Next.js server.
 lim=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 if [ "$lim" != max ] && [ "$lim" -lt $((MIN_MB * 1024 * 1024)) ]; then
-  hold "Open Notebook needs more memory" "This service has $((lim / 1024 / 1024)) MB. Open Notebook runs its API and its background worker (two Python processes with the AI libraries loaded) and a Next.js web server, and needs at least ${MIN_MB} MB.
+  hold "Open Notebook needs more memory" "This service has $((lim / 1024 / 1024)) MB. Open Notebook runs its API and its background worker (two Python processes with the AI libraries loaded) and a Next.js web server, and needs at least ${MIN_MB} MB: processing a PDF takes it to about 750 MB, and below that the processes are killed mid-job.
 
-Raise the memory limit of this service in Railway (Settings, Resources) and redeploy. SurrealDB is a separate service and doesn't count here."
+Give this service 1 GB or more in Railway (Settings, Resources) and redeploy. On the Free plan (0.5 GB per service) Open Notebook doesn't fit. SurrealDB is a separate service and doesn't count here."
 fi
 
 secret_set() { # NAME: the variable or NAME_FILE (Docker secret) holds a value
