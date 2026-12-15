@@ -4,5 +4,6 @@
   "description": "Open-source NotebookLM alternative: chat with PDFs, web pages and videos",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/open-notebook/main/icon.svg",
-  "id": "b5b2003b-793e-4413-b81b-c11426634b67"
+  "id": "b5b2003b-793e-4413-b81b-c11426634b67",
+  "published": true
 }
